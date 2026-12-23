@@ -3,8 +3,9 @@ import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import mysql from "mysql2/promise";
-import { buildInstructions, modes, voices } from "./modes.js";
-import { loadPmcData, pmcStatus, searchPmc } from "./pmc.js";
+import { defaultModel, generateReply, listModels, modelError } from "./llm.js";
+import { modes, speakerInstructions, voices } from "./modes.js";
+import { loadPmcData, pmcStatus } from "./pmc.js";
 
 const required = ["OPENAI_API_KEY", "PMC_API_KEY", "APP_USERNAME", "APP_PASSWORD", "COOKIE_SECRET", "MYSQL_DATABASE", "MYSQL_USER"];
 const missing = required.filter((key) => !process.env[key]);
@@ -95,70 +96,42 @@ app.get("/api/bootstrap", async (req, res, next) => {
   if (!authenticated(req)) return res.json({ authenticated: false });
   try {
     const [[rows]] = await Promise.all([
-      pool.execute("SELECT voice, mode FROM user_settings WHERE username = ?", [process.env.APP_USERNAME]),
+      pool.execute("SELECT voice, mode, model FROM user_settings WHERE username = ?", [process.env.APP_USERNAME]),
       loadPmcData({ force: true }).catch((error) => console.error("PMC bootstrap error", error.message))
     ]);
-    res.json({ authenticated: true, voices, modes: Object.keys(modes), settings: rows[0] || { voice: "marin", mode: "default" }, pmc: pmcStatus() });
+    res.json({ authenticated: true, voices, modes: Object.keys(modes), models: listModels(), settings: rows[0] || { voice: "marin", mode: "default", model: defaultModel }, pmc: pmcStatus() });
   } catch (error) { next(error); }
 });
 
 app.put("/api/settings", requireAuth, async (req, res, next) => {
-  const { voice, mode } = req.body || {};
+  const { voice, mode, model } = req.body || {};
   if (!voices.includes(voice) || !Object.hasOwn(modes, mode)) return res.status(400).json({ error: "Invalid voice or mode" });
+  const invalidModel = modelError(model);
+  if (invalidModel) return res.status(400).json({ error: invalidModel });
   try {
     await pool.execute(
-      "INSERT INTO user_settings (username, voice, mode) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE voice = VALUES(voice), mode = VALUES(mode)",
-      [process.env.APP_USERNAME, voice, mode]
+      "INSERT INTO user_settings (username, voice, mode, model) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE voice = VALUES(voice), mode = VALUES(mode), model = VALUES(model)",
+      [process.env.APP_USERNAME, voice, mode, model]
     );
     res.json({ ok: true });
   } catch (error) { next(error); }
 });
 
 app.post("/api/realtime", requireAuth, async (req, res, next) => {
-  const { sdp, voice, mode } = req.body || {};
+  const { sdp, voice, mode, model } = req.body || {};
   if (typeof sdp !== "string" || !sdp.startsWith("v=0")) return res.status(400).json({ error: "Invalid WebRTC offer" });
   if (!voices.includes(voice) || !Object.hasOwn(modes, mode)) return res.status(400).json({ error: "Invalid voice or mode" });
+  const invalidModel = modelError(model);
+  if (invalidModel) return res.status(400).json({ error: invalidModel });
   try {
-    const [meeting] = await pool.execute("INSERT INTO meetings (username, voice, mode) VALUES (?, ?, ?)", [process.env.APP_USERNAME, voice, mode]);
+    const [meeting] = await pool.execute("INSERT INTO meetings (username, voice, mode, model) VALUES (?, ?, ?, ?)", [process.env.APP_USERNAME, voice, mode, model]);
     const form = new FormData();
     form.set("sdp", sdp);
     form.set("session", JSON.stringify({
       type: "realtime",
       model: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime",
-      instructions: `${buildInstructions(mode)}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Use this exact date when resolving relative dates such as today, tomorrow, or this week for PMC searches.`,
-      tools: [{
-        type: "function",
-        name: "search_web",
-        description: "Search the public web for current, recent, changing, niche, or explicitly requested information. Use this before answering questions whose answer may have changed or needs online verification.",
-        parameters: {
-          type: "object",
-          properties: {
-            query: {
-              type: "string",
-              description: "A concise, standalone web search query containing all context needed to answer the user's question."
-            }
-          },
-          required: ["query"],
-          additionalProperties: false
-        }
-      }, {
-        type: "function",
-        name: "search_pmc",
-        description: "Search the user's private PMC data for tasks, folders/lists, daily to-dos, calendar events, and alerts. You MUST use this whenever the user mentions PMC or asks about their tasks, to-dos, calendar, schedule, events, reminders, or alerts. Use YYYY-MM-DD bounds for date-specific requests. Task dates are expiration_date, daily to-do dates are tdate, calendar dates are start_date/end_date, and alert schedules are cron_string values.",
-        parameters: {
-          type: "object",
-          properties: {
-            query: { type: "string", description: "Specific words or names to find. Use an empty string for broad or date-based requests." },
-            categories: { type: "array", items: { type: "string", enum: ["all", "folders", "tasks", "calendar", "alerts"] }, description: "PMC collections relevant to the request." },
-            start_date: { type: "string", description: "Inclusive YYYY-MM-DD lower bound, or an empty string." },
-            end_date: { type: "string", description: "Inclusive YYYY-MM-DD upper bound, or an empty string." },
-            include_done: { type: "boolean", description: "Whether completed tasks should be included." }
-          },
-          required: ["query", "categories", "start_date", "end_date", "include_done"],
-          additionalProperties: false
-        }
-      }],
-      tool_choice: "auto",
+      // This session only hears and speaks; the selected model writes every reply (see /reply below).
+      instructions: speakerInstructions,
       output_modalities: ["audio"],
       audio: {
         input: {
@@ -194,66 +167,6 @@ app.post("/api/realtime", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-app.post("/api/pmc-search", requireAuth, async (req, res, next) => {
-  const { query = "", categories = ["all"], start_date: startDate = "", end_date: endDate = "", include_done: includeDone = false } = req.body || {};
-  const validDate = (value) => value === "" || (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value));
-  const validCategories = new Set(["all", "folders", "tasks", "calendar", "alerts"]);
-  if (typeof query !== "string" || query.length > 500 || !Array.isArray(categories) || categories.length > 5 || categories.some((category) => !validCategories.has(category)) || !validDate(startDate) || !validDate(endDate) || typeof includeDone !== "boolean") {
-    return res.status(400).json({ error: "Invalid PMC search" });
-  }
-  try {
-    res.json(await searchPmc({ query, categories, startDate, endDate, includeDone }));
-  } catch (error) {
-    console.error("PMC search error", error);
-    res.status(503).json({ error: "PMC is unavailable; check the server log and PMC_API_KEY" });
-  }
-});
-
-function responseText(response) {
-  if (typeof response?.output_text === "string" && response.output_text.trim()) return response.output_text.trim();
-  return (response?.output || [])
-    .flatMap((item) => item?.content || [])
-    .filter((content) => content?.type === "output_text" && typeof content.text === "string")
-    .map((content) => content.text.trim())
-    .filter(Boolean)
-    .join("\n");
-}
-
-app.post("/api/web-search", requireAuth, async (req, res, next) => {
-  const query = req.body?.query?.trim();
-  if (typeof query !== "string" || !query || query.length > 1000) {
-    return res.status(400).json({ error: "Invalid search query" });
-  }
-  try {
-    const currentDate = new Date().toISOString().slice(0, 10);
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_SEARCH_MODEL || "gpt-5.4-mini",
-        instructions: `Today is ${currentDate}. You are the live research worker for a voice assistant. Always search the web for this request and treat fresh sources as authoritative over pretrained knowledge. Return concise factual findings that directly answer the query. Prioritize official company investor-relations pages, exchange data, regulatory filings, and reputable current reporting. For stocks or other traded securities, resolve the exact issuer, exchange, and ticker first, accounting for recent IPOs and name or ticker changes. Then report the latest available regular-session or extended-hours price with its currency, date, time or market-session label, and whether it is live, delayed, or the latest close when the source establishes that. Never conclude that a company is private from memory; verify its present listing status online. If an exact quote cannot be verified, report the verified ticker and listing status plus what specifically remains unavailable. Do not address the end user or add conversational filler.`,
-        input: `Research this request as of ${currentDate}: ${query}`,
-        tools: [{ type: "web_search", search_context_size: "high" }],
-        tool_choice: { type: "web_search" },
-        include: ["web_search_call.action.sources"],
-        max_tool_calls: 3,
-        max_output_tokens: 1200
-      })
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) {
-      console.error("OpenAI web search error", response.status, body);
-      return res.status(502).json({ error: "Web search is temporarily unavailable" });
-    }
-    const text = responseText(body);
-    if (!text) return res.status(502).json({ error: "Web search returned no answer" });
-    res.json({ text });
-  } catch (error) { next(error); }
-});
-
 app.post("/api/meetings/:id/messages", requireAuth, async (req, res, next) => {
   const meetingId = Number(req.params.id);
   const { eventId, role, content } = req.body || {};
@@ -270,6 +183,34 @@ app.post("/api/meetings/:id/messages", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+app.post("/api/meetings/:id/reply", requireAuth, async (req, res, next) => {
+  const abort = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) abort.abort(); });
+  try {
+    const [rows] = await pool.execute(
+      `SELECT mtg.mode, mtg.model, msg.role, msg.content
+       FROM meetings mtg JOIN messages msg ON msg.meeting_id = mtg.id
+       WHERE mtg.id = ? AND mtg.username = ?
+       ORDER BY msg.created_at DESC, msg.id DESC
+       LIMIT 60`,
+      [Number(req.params.id), process.env.APP_USERNAME]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Meeting not found or has no messages" });
+    const { mode, model } = rows[0];
+    const invalidModel = modelError(model);
+    if (invalidModel) return res.status(400).json({ error: invalidModel });
+    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(90_000)]);
+    try {
+      const text = await generateReply({ model, mode, history: rows.reverse(), signal });
+      res.json({ text });
+    } catch (error) {
+      if (abort.signal.aborted) return;
+      console.error("LLM reply error", error.message);
+      res.status(502).json({ error: `${model} could not reply. Check the server log.` });
+    }
+  } catch (error) { next(error); }
+});
+
 app.post("/api/meetings/:id/end", requireAuth, async (req, res, next) => {
   try {
     await pool.execute("UPDATE meetings SET ended_at = COALESCE(ended_at, CURRENT_TIMESTAMP(3)) WHERE id = ? AND username = ?", [Number(req.params.id), process.env.APP_USERNAME]);
@@ -279,7 +220,7 @@ app.post("/api/meetings/:id/end", requireAuth, async (req, res, next) => {
 
 app.get("/api/meetings", requireAuth, async (req, res, next) => {
   try {
-    const [rows] = await pool.execute("SELECT id, voice, mode, started_at, ended_at FROM meetings WHERE username = ? ORDER BY started_at DESC LIMIT 20", [process.env.APP_USERNAME]);
+    const [rows] = await pool.execute("SELECT id, voice, mode, model, started_at, ended_at FROM meetings WHERE username = ? ORDER BY started_at DESC LIMIT 20", [process.env.APP_USERNAME]);
     res.json(rows);
   } catch (error) { next(error); }
 });
@@ -292,11 +233,11 @@ app.get("/api/chat-logs", requireAuth, async (req, res, next) => {
     const [[{ total }], [items]] = await Promise.all([
       pool.execute("SELECT COUNT(*) AS total FROM meetings WHERE username = ?", [process.env.APP_USERNAME]),
       pool.execute(
-        `SELECT mtg.id, mtg.voice, mtg.mode, mtg.started_at, mtg.ended_at, COUNT(msg.id) AS message_count
+        `SELECT mtg.id, mtg.voice, mtg.mode, mtg.model, mtg.started_at, mtg.ended_at, COUNT(msg.id) AS message_count
          FROM meetings mtg
          LEFT JOIN messages msg ON msg.meeting_id = mtg.id
          WHERE mtg.username = ?
-         GROUP BY mtg.id, mtg.voice, mtg.mode, mtg.started_at, mtg.ended_at
+         GROUP BY mtg.id, mtg.voice, mtg.mode, mtg.model, mtg.started_at, mtg.ended_at
          ORDER BY mtg.started_at DESC
          LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
         [process.env.APP_USERNAME]

@@ -52,6 +52,7 @@
       <div id="orb" class="voice-orb" aria-hidden="true"><div class="orb-core"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div></div>
       <div class="text-center">
         <p id="activeMode" class="mode-label">Default</p>
+        <p id="activeModel" class="form-note"></p>
         <h1 id="headline">Your space to talk.</h1>
         <p id="subhead" class="text-secondary">Start the meeting, then speak naturally. You can interrupt at any time.</p>
       </div>
@@ -81,6 +82,9 @@
         <select id="voiceSelect" class="form-select mb-4"></select>
         <label class="form-label" for="modeSelect">Conversation mode</label>
         <select id="modeSelect" class="form-select mb-4"></select>
+        <label class="form-label" for="modelSelect">Model</label>
+        <select id="modelSelect" class="form-select mb-2"></select>
+        <p class="form-note mb-4">Writes every reply. With an abliterated model, your conversation and any PMC results it looks up are sent to abliteration.ai.</p>
         <hr class="my-4">
         <p class="eyebrow mb-2">Voice profile</p>
         <p class="form-note mb-3">Reduce replies to nearby speakers by matching their voice to yours. This is a convenience filter, not secure biometric authentication.</p>
@@ -93,7 +97,7 @@
           <button id="removeVoiceButton" class="btn btn-outline-danger d-none" type="button">Remove</button>
         </div>
         <p id="voiceProfileStatus" class="form-note mb-4" aria-live="polite">No voice profile saved.</p>
-        <p class="form-note">Voice, mode, and voice-profile filtering are locked while a meeting is active.</p>
+        <p class="form-note">Voice, mode, model, and voice-profile filtering are locked while a meeting is active.</p>
         <button class="btn btn-light w-100 py-3" type="submit">Save preferences</button>
       </form>
       <hr class="my-5">

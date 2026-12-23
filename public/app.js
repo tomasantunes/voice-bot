@@ -1,9 +1,9 @@
 const $ = (selector) => document.querySelector(selector);
 const VOICE_PROFILE_KEY = "one-on-one-voice-profile";
-const state = { pc: null, dc: null, stream: null, meetingId: null, settings: null, userText: new Map(), assistantText: new Map(), handledToolCalls: new Set(), toolCallInFlight: false, started: false, voiceProfile: null, voiceProfileEnabled: false, audioContext: null, analyser: null, analyserTimer: null, capturingVoice: false, voiceFrames: [], pendingVoiceMatch: true, assistantSpeaking: false, sawOutputBufferEvent: false, microphoneFallbackTimer: null };
+const state = { pc: null, dc: null, stream: null, meetingId: null, settings: null, userText: new Map(), replyController: null, activeResponseId: null, started: false, voiceProfile: null, voiceProfileEnabled: false, audioContext: null, analyser: null, analyserTimer: null, capturingVoice: false, voiceFrames: [], pendingVoiceMatch: true, assistantSpeaking: false, sawOutputBufferEvent: false, microphoneFallbackTimer: null };
 const ui = {
   loginView: $("#loginView"), appView: $("#appView"), loginForm: $("#loginForm"), loginError: $("#loginError"),
-  settingsForm: $("#settingsForm"), voice: $("#voiceSelect"), mode: $("#modeSelect"), start: $("#startButton"), end: $("#endButton"),
+  settingsForm: $("#settingsForm"), voice: $("#voiceSelect"), mode: $("#modeSelect"), model: $("#modelSelect"), activeModel: $("#activeModel"), start: $("#startButton"), end: $("#endButton"),
   transcript: $("#transcript"), status: $("#statusText"), dot: $("#statusDot"), orb: $("#orb"), activeMode: $("#activeMode"),
   remoteAudio: $("#remoteAudio"), saveState: $("#saveState"), history: $("#historyList"), toast: new bootstrap.Toast($("#toast")),
   voiceProfileEnabled: $("#voiceProfileEnabled"), enrollVoice: $("#enrollVoiceButton"), removeVoice: $("#removeVoiceButton"), voiceProfileStatus: $("#voiceProfileStatus")
@@ -127,63 +127,41 @@ async function enrollVoiceProfile() {
   finally { stopVoiceAnalysis(); stream?.getTracks().forEach((track) => track.stop()); ui.enrollVoice.disabled = state.started; }
 }
 
-function requestResponse() {
+// The selected model writes the reply on the server; the Realtime session then reads it aloud.
+async function requestReply() {
+  const meetingId = state.meetingId;
+  state.replyController?.abort();
+  const controller = new AbortController();
+  state.replyController = controller;
+  setStatus("Thinking…", "live");
+  try {
+    const { body } = await api(`/api/meetings/${meetingId}/reply`, { method: "POST", body: "{}", signal: controller.signal });
+    if (controller.signal.aborted) return;
+    const id = `reply-${crypto.randomUUID()}`;
+    addMessage("assistant", body.text, id);
+    persist("assistant", body.text, id);
+    speak(body.text);
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    setStatus("Listening…", "listening");
+    showToast(error.message);
+  } finally {
+    if (state.replyController === controller) state.replyController = null;
+  }
+}
+
+function speak(text) {
   if (state.dc?.readyState !== "open") return;
+  if (state.activeResponseId) state.dc.send(JSON.stringify({ type: "response.cancel", response_id: state.activeResponseId }));
+  if (state.assistantSpeaking) state.dc.send(JSON.stringify({ type: "output_audio_buffer.clear" }));
   state.dc.send(JSON.stringify({
     type: "response.create",
-    response: { output_modalities: ["audio"] }
+    response: {
+      conversation: "none",
+      output_modalities: ["audio"],
+      input: [{ type: "message", role: "user", content: [{ type: "input_text", text: `Read this script aloud exactly as written:\n\n${text}` }] }]
+    }
   }));
-}
-
-async function runWebSearch(callId, argumentsJson) {
-  if (!callId || state.handledToolCalls.has(callId)) return;
-  state.handledToolCalls.add(callId);
-  state.toolCallInFlight = true;
-  setStatus("Searching the web…", "live");
-  let output;
-  try {
-    const parsed = JSON.parse(argumentsJson || "{}");
-    const { body } = await api("/api/web-search", {
-      method: "POST",
-      body: JSON.stringify({ query: parsed.query })
-    });
-    output = JSON.stringify({ ok: true, findings: body.text });
-  } catch (error) {
-    output = JSON.stringify({ ok: false, error: error.message || "Web search failed" });
-  }
-  state.toolCallInFlight = false;
-  if (state.dc?.readyState !== "open") return;
-  state.dc.send(JSON.stringify({
-    type: "conversation.item.create",
-    item: { type: "function_call_output", call_id: callId, output }
-  }));
-  state.dc.send(JSON.stringify({ type: "response.create", response: { output_modalities: ["audio"] } }));
-  setStatus("Thinking…", "live");
-}
-
-async function runPmcSearch(callId, argumentsJson) {
-  if (!callId || state.handledToolCalls.has(callId)) return;
-  state.handledToolCalls.add(callId);
-  state.toolCallInFlight = true;
-  setStatus("Checking PMC…", "live");
-  let output;
-  try {
-    const parsed = JSON.parse(argumentsJson || "{}");
-    const { body } = await api("/api/pmc-search", { method: "POST", body: JSON.stringify(parsed) });
-    output = JSON.stringify({ ok: true, ...body });
-  } catch (error) {
-    output = JSON.stringify({ ok: false, error: error.message || "PMC lookup failed" });
-    console.error("PMC lookup failed", error);
-    showToast(error.message || "PMC lookup failed");
-  }
-  state.toolCallInFlight = false;
-  if (state.dc?.readyState !== "open") return;
-  state.dc.send(JSON.stringify({
-    type: "conversation.item.create",
-    item: { type: "function_call_output", call_id: callId, output }
-  }));
-  state.dc.send(JSON.stringify({ type: "response.create", response: { output_modalities: ["audio"] } }));
-  setStatus("Thinking…", "live");
 }
 
 function microphoneConstraints() {
@@ -198,6 +176,11 @@ function microphoneConstraints() {
   return audio;
 }
 
+function showActiveSettings() {
+  ui.activeMode.textContent = titleCase(state.settings.mode);
+  ui.activeModel.textContent = state.settings.model;
+}
+
 async function bootstrapApp() {
   try {
     const { body } = await api("/api/bootstrap");
@@ -207,8 +190,13 @@ async function bootstrapApp() {
     state.settings = body.settings;
     ui.voice.replaceChildren(...body.voices.map((voice) => new Option(titleCase(voice), voice)));
     ui.mode.replaceChildren(...body.modes.map((mode) => new Option(titleCase(mode), mode)));
-    ui.voice.value = state.settings.voice; ui.mode.value = state.settings.mode;
-    ui.activeMode.textContent = titleCase(state.settings.mode);
+    ui.model.replaceChildren(...body.models.map(({ id, available, keyName }) => {
+      const option = new Option(available ? id : `${id} (needs ${keyName})`, id);
+      option.disabled = !available;
+      return option;
+    }));
+    ui.voice.value = state.settings.voice; ui.mode.value = state.settings.mode; ui.model.value = state.settings.model;
+    showActiveSettings();
     loadVoiceProfile();
   } catch (error) { showToast(error.message); }
 }
@@ -226,8 +214,9 @@ ui.loginForm.addEventListener("submit", async (event) => {
 ui.settingsForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
-    await api("/api/settings", { method: "PUT", body: JSON.stringify({ voice: ui.voice.value, mode: ui.mode.value }) });
-    state.settings = { voice: ui.voice.value, mode: ui.mode.value }; ui.activeMode.textContent = titleCase(ui.mode.value);
+    const settings = { voice: ui.voice.value, mode: ui.mode.value, model: ui.model.value };
+    await api("/api/settings", { method: "PUT", body: JSON.stringify(settings) });
+    state.settings = settings; showActiveSettings();
     bootstrap.Offcanvas.getInstance($("#settingsPanel"))?.hide(); showToast("Preferences saved");
   } catch (error) { showToast(error.message); }
 });
@@ -257,17 +246,18 @@ function hasSpokenContent(text) {
 }
 
 async function persist(role, content, eventId) {
-  if (!state.meetingId || !content.trim()) return;
+  if (!state.meetingId || !content.trim()) return false;
   ui.saveState.textContent = "Saving…";
   try {
     await api(`/api/meetings/${state.meetingId}/messages`, { method: "POST", body: JSON.stringify({ role, content, eventId }) });
     ui.saveState.textContent = "Saved automatically";
-  } catch (error) { ui.saveState.textContent = "Save failed"; showToast(error.message); }
+    return true;
+  } catch (error) { ui.saveState.textContent = "Save failed"; showToast(error.message); return false; }
 }
 
 function handleRealtime(event) {
   const type = event.type || "";
-  if (type === "response.created") state.sawOutputBufferEvent = false;
+  if (type === "response.created") { state.sawOutputBufferEvent = false; state.activeResponseId = event.response?.id || null; }
   if (type === "output_audio_buffer.started") {
     state.sawOutputBufferEvent = true;
     if (state.microphoneFallbackTimer) window.clearTimeout(state.microphoneFallbackTimer);
@@ -301,29 +291,27 @@ function handleRealtime(event) {
       return;
     }
     if (state.pendingVoiceMatch) {
-      addMessage("user", text, event.item_id); persist("user", text, event.item_id); requestResponse();
+      addMessage("user", text, event.item_id);
+      // The server builds the reply from saved messages, so this turn must be stored first.
+      const meetingId = state.meetingId;
+      persist("user", text, event.item_id).then((saved) => {
+        if (!meetingId || state.meetingId !== meetingId) return;
+        if (saved) requestReply(); else setStatus("Listening…", "listening");
+      });
     } else {
       addMessage("user", `${text} (ignored: voice did not match)`, event.item_id);
       discardConversationItem(event.item_id, false);
     }
     state.userText.delete(event.item_id); state.pendingVoiceMatch = true;
   }
-  if (type === "response.function_call_arguments.done" && event.name === "search_web") {
-    runWebSearch(event.call_id, event.arguments);
-  }
-  if (type === "response.function_call_arguments.done" && event.name === "search_pmc") {
-    runPmcSearch(event.call_id, event.arguments);
-  }
-  if (type === "response.output_audio_transcript.delta" || type === "response.audio_transcript.delta") {
-    const id = event.item_id || event.response_id || "assistant-live";
-    const next = (state.assistantText.get(id) || "") + (event.delta || ""); state.assistantText.set(id, next); addMessage("assistant", next, id, true); setAssistantSpeaking(true);
-  }
-  if (type === "response.output_audio_transcript.done" || type === "response.audio_transcript.done") {
-    const id = event.item_id || event.response_id || "assistant-live";
-    const text = event.transcript || state.assistantText.get(id) || ""; addMessage("assistant", text, id); persist("assistant", text, id); state.assistantText.delete(id);
-  }
-  if (type === "response.done" && !state.sawOutputBufferEvent && !state.toolCallInFlight) {
-    state.microphoneFallbackTimer = window.setTimeout(() => setAssistantSpeaking(false), 1500);
+  if (type === "response.output_audio_transcript.delta" && !state.assistantSpeaking) setAssistantSpeaking(true);
+  if (type === "response.done") {
+    if (event.response?.id === state.activeResponseId) state.activeResponseId = null;
+    if (["failed", "incomplete"].includes(event.response?.status)) {
+      console.error(event);
+      showToast("The voice could not finish reading this reply. The full text is in the transcript.");
+    }
+    if (!state.sawOutputBufferEvent) state.microphoneFallbackTimer = window.setTimeout(() => setAssistantSpeaking(false), 1500);
   }
   if (type === "error") { console.error(event); setAssistantSpeaking(false); showToast(event.error?.message || "Realtime connection error"); }
 }
@@ -346,7 +334,7 @@ async function startMeeting() {
     const { body, response } = await api("/api/realtime", { method: "POST", body: JSON.stringify({ sdp: offer.sdp, ...state.settings }) });
     state.meetingId = Number(response.headers.get("x-meeting-id"));
     await state.pc.setRemoteDescription({ type: "answer", sdp: body });
-    state.started = true; ui.start.classList.add("d-none"); ui.end.classList.remove("d-none"); ui.voice.disabled = true; ui.mode.disabled = true;
+    state.started = true; ui.start.classList.add("d-none"); ui.end.classList.remove("d-none"); ui.voice.disabled = true; ui.mode.disabled = true; ui.model.disabled = true;
     updateVoiceProfileUi();
     $("#headline").textContent = "I’m listening."; $("#subhead").textContent = "Speak naturally. Pause when you’re done, or interrupt whenever you want.";
   } catch (error) { await closeMedia(); setStatus("Couldn’t connect"); showToast(error.message); }
@@ -359,14 +347,14 @@ async function closeMedia() {
   stopVoiceAnalysis();
   state.dc?.close(); state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); ui.remoteAudio.srcObject = null;
   state.dc = state.pc = state.stream = null;
-  state.toolCallInFlight = false;
-  state.handledToolCalls.clear();
+  state.replyController?.abort();
+  state.replyController = state.activeResponseId = null;
 }
 
 async function endMeeting() {
   const id = state.meetingId; state.started = false; state.meetingId = null; await closeMedia();
   if (id) api(`/api/meetings/${id}/end`, { method: "POST", body: "{}" }).catch(console.error);
-  ui.start.classList.remove("d-none"); ui.end.classList.add("d-none"); ui.voice.disabled = false; ui.mode.disabled = false;
+  ui.start.classList.remove("d-none"); ui.end.classList.add("d-none"); ui.voice.disabled = false; ui.mode.disabled = false; ui.model.disabled = false;
   updateVoiceProfileUi();
   setStatus("Meeting ended"); $("#headline").textContent = "Whenever you’re ready."; $("#subhead").textContent = "Start another meeting or revisit a past conversation.";
 }
@@ -390,7 +378,7 @@ $("#historyButton").addEventListener("click", async () => {
     ui.history.replaceChildren(...(body.length ? body.map((meeting) => {
       const button = document.createElement("button"); button.className = "history-item"; button.type = "button";
       const name = document.createElement("span"); name.className = "history-name"; name.textContent = meeting.mode;
-      const meta = document.createElement("span"); meta.className = "history-meta"; meta.textContent = `${new Date(meeting.started_at).toLocaleString()} · ${meeting.voice}`;
+      const meta = document.createElement("span"); meta.className = "history-meta"; meta.textContent = `${new Date(meeting.started_at).toLocaleString()} · ${[meeting.voice, meeting.model].filter(Boolean).join(" · ")}`;
       button.append(name, meta); button.addEventListener("click", () => loadMeeting(meeting.id)); return button;
     }) : [Object.assign(document.createElement("p"), { className: "text-secondary", textContent: "No meetings yet." })]));
   } catch (error) { showToast(error.message); }

@@ -46,7 +46,7 @@ function makeLog(meeting) {
   title.textContent = meeting.mode;
   const meta = document.createElement("span");
   meta.className = "log-card-meta";
-  meta.textContent = `${new Date(meeting.started_at).toLocaleString()} · ${meeting.voice} · ${meeting.message_count} messages · ${formatDuration(meeting.started_at, meeting.ended_at)}`;
+  meta.textContent = `${new Date(meeting.started_at).toLocaleString()} · ${[meeting.voice, meeting.model].filter(Boolean).join(" · ")} · ${meeting.message_count} messages · ${formatDuration(meeting.started_at, meeting.ended_at)}`;
   const icon = document.createElement("span");
   icon.className = "log-card-icon";
   icon.textContent = "+";
