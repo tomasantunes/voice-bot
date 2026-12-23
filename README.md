@@ -5,7 +5,7 @@ A private Express, Bootstrap 5, MySQL, and OpenAI Realtime API voice meeting app
 ## Setup
 
 1. Install Node.js 20+ and MySQL 8+.
-2. Run `create-tables.sql` in MySQL. If you are upgrading an existing database, run `add-model-columns.sql` once instead.
+2. Run `create-tables.sql` in MySQL. If you are upgrading an existing database, run the upgrade scripts it is missing, once each and in this order: `add-model-columns.sql`, `add-style-columns.sql`.
 3. Fill in the included `.env` file with every secret and database setting. `.env.example` is a safe template you can keep in source control.
 4. Run `npm install`.
 5. Run `npm start`, then open `http://localhost:3000`.
@@ -33,9 +33,17 @@ Choose the model that writes replies in Settings:
 
 These are text models, so each turn has three steps: the Realtime session transcribes your speech, the selected model writes the reply on the server, and the Realtime session reads that reply aloud. With an abliterated model, the conversation and any PMC results it looks up are sent to abliteration.ai. Audio, transcription, speech, and web search always use OpenAI.
 
+## Writing style
+
+Settings has nine writing-style lists (language, regional variety, formality, period, field, personality, generation, format, and complexity) and an intensity from 0 to 100. They are added to the selected model's instructions. The first option in each list leaves that aspect unchanged.
+
+- Intensity controls how strongly the styles apply; 0 turns them off. The language choice always applies in full.
+- Regional varieties are limited to the chosen language. They also set the accent the reply is read in.
+- The options come from `src/writing-styles.json`. Restart the server after editing it.
+
 ## Notes
 
-- Changing voice, mode, or model affects the next meeting.
+- Changing voice, mode, model, or writing style affects the next meeting.
 - User turns are saved once transcription completes. Assistant turns are saved as the selected model wrote them.
 - Conversation audio is transported directly through the WebRTC session; this app stores text transcripts, not audio recordings.
 - The selected model automatically calls a server-side web-search tool for current, changing, niche, or explicitly requested online information.

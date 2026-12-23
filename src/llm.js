@@ -1,5 +1,6 @@
 import { buildInstructions } from "./modes.js";
 import { searchPmc } from "./pmc.js";
+import { styleInstructions } from "./styles.js";
 
 const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 const ABLITERATION_RESPONSES_URL = "https://api.abliteration.ai/v1/responses";
@@ -122,10 +123,10 @@ async function runTool(call, signal) {
   }
 }
 
-export async function generateReply({ model, mode, history, signal }) {
+export async function generateReply({ model, mode, style, history, signal }) {
   const { url, keyName, effort } = models[model];
   const input = history.map(({ role, content }) => ({ role, content }));
-  const instructions = `${buildInstructions(mode)}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Use this exact date when resolving relative dates such as today, tomorrow, or this week for PMC searches.`;
+  const instructions = `${buildInstructions(mode)}\n\nToday is ${new Date().toISOString().slice(0, 10)}. Use this exact date when resolving relative dates such as today, tomorrow, or this week for PMC searches.${styleInstructions(style)}`;
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
     const response = await createResponse(url, process.env[keyName], {

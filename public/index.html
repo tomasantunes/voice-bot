@@ -86,6 +86,13 @@
         <select id="modelSelect" class="form-select mb-2"></select>
         <p class="form-note mb-4">Writes every reply. With an abliterated model, your conversation and any PMC results it looks up are sent to abliteration.ai.</p>
         <hr class="my-4">
+        <p class="eyebrow mb-2">Writing style</p>
+        <p class="form-note mb-3">Shapes how replies are worded. The first option in each list leaves that aspect unchanged.</p>
+        <div id="styleFields" lang="pt"></div>
+        <label class="form-label" for="intensityInput">Intensity (0–100)</label>
+        <input id="intensityInput" class="form-control mb-2" type="number" min="0" max="100" step="1" required aria-describedby="intensityNote">
+        <p id="intensityNote" class="form-note mb-4">How strongly the styles apply. 0 turns them off. Idioma always applies in full.</p>
+        <hr class="my-4">
         <p class="eyebrow mb-2">Voice profile</p>
         <p class="form-note mb-3">Reduce replies to nearby speakers by matching their voice to yours. This is a convenience filter, not secure biometric authentication.</p>
         <div class="form-check form-switch mb-3">
@@ -97,7 +104,7 @@
           <button id="removeVoiceButton" class="btn btn-outline-danger d-none" type="button">Remove</button>
         </div>
         <p id="voiceProfileStatus" class="form-note mb-4" aria-live="polite">No voice profile saved.</p>
-        <p class="form-note">Voice, mode, model, and voice-profile filtering are locked while a meeting is active.</p>
+        <p class="form-note">Voice, mode, model, writing style, and voice-profile filtering are locked while a meeting is active.</p>
         <button class="btn btn-light w-100 py-3" type="submit">Save preferences</button>
       </form>
       <hr class="my-5">

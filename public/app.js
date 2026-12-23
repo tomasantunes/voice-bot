@@ -3,7 +3,7 @@ const VOICE_PROFILE_KEY = "one-on-one-voice-profile";
 const state = { pc: null, dc: null, stream: null, meetingId: null, settings: null, userText: new Map(), replyController: null, activeResponseId: null, started: false, voiceProfile: null, voiceProfileEnabled: false, audioContext: null, analyser: null, analyserTimer: null, capturingVoice: false, voiceFrames: [], pendingVoiceMatch: true, assistantSpeaking: false, sawOutputBufferEvent: false, microphoneFallbackTimer: null };
 const ui = {
   loginView: $("#loginView"), appView: $("#appView"), loginForm: $("#loginForm"), loginError: $("#loginError"),
-  settingsForm: $("#settingsForm"), voice: $("#voiceSelect"), mode: $("#modeSelect"), model: $("#modelSelect"), activeModel: $("#activeModel"), start: $("#startButton"), end: $("#endButton"),
+  settingsForm: $("#settingsForm"), voice: $("#voiceSelect"), mode: $("#modeSelect"), model: $("#modelSelect"), activeModel: $("#activeModel"), styleFields: $("#styleFields"), intensity: $("#intensityInput"), start: $("#startButton"), end: $("#endButton"),
   transcript: $("#transcript"), status: $("#statusText"), dot: $("#statusDot"), orb: $("#orb"), activeMode: $("#activeMode"),
   remoteAudio: $("#remoteAudio"), saveState: $("#saveState"), history: $("#historyList"), toast: new bootstrap.Toast($("#toast")),
   voiceProfileEnabled: $("#voiceProfileEnabled"), enrollVoice: $("#enrollVoiceButton"), removeVoice: $("#removeVoiceButton"), voiceProfileStatus: $("#voiceProfileStatus")
@@ -176,6 +176,45 @@ function microphoneConstraints() {
   return audio;
 }
 
+function buildStyleFields(categories) {
+  ui.styleFields.replaceChildren(...Object.entries(categories).map(([category, { label }]) => {
+    const field = document.createElement("div"); field.className = "mb-3";
+    const caption = document.createElement("label"); caption.className = "form-label"; caption.htmlFor = `style-${category}`; caption.textContent = label;
+    const select = document.createElement("select"); select.className = "form-select"; select.id = `style-${category}`; select.dataset.category = category;
+    field.append(caption, select); return field;
+  }));
+  for (const [category, { options }] of Object.entries(categories)) {
+    if (category !== "regionalismo") styleSelect(category).replaceChildren(...options.map(({ value, label }) => new Option(label, value)));
+  }
+  styleSelect("idioma").addEventListener("change", () => updateRegionOptions(categories));
+}
+
+function styleSelect(category) { return $(`#style-${category}`); }
+
+// Regional varieties belong to one language, so only offer those that fit the chosen one.
+function updateRegionOptions(categories, wanted = styleSelect("regionalismo").value) {
+  const language = styleSelect("idioma").value;
+  const options = categories.regionalismo.options.filter(({ idioma }) => !idioma || language === "original" || idioma === language);
+  const select = styleSelect("regionalismo");
+  select.replaceChildren(...options.map(({ value, label }) => new Option(label, value)));
+  select.value = options.some(({ value }) => value === wanted) ? wanted : "original";
+}
+
+function showStyle(categories, style) {
+  for (const category of Object.keys(categories)) if (category !== "regionalismo") styleSelect(category).value = style[category];
+  updateRegionOptions(categories, style.regionalismo);
+  ui.intensity.value = style.intensity;
+}
+
+function readStyle() {
+  const selects = [...ui.styleFields.querySelectorAll("select")];
+  return { ...Object.fromEntries(selects.map((select) => [select.dataset.category, select.value])), intensity: ui.intensity.valueAsNumber };
+}
+
+function lockSettings(locked) {
+  for (const field of [ui.voice, ui.mode, ui.model, ui.intensity, ...ui.styleFields.querySelectorAll("select")]) field.disabled = locked;
+}
+
 function showActiveSettings() {
   ui.activeMode.textContent = titleCase(state.settings.mode);
   ui.activeModel.textContent = state.settings.model;
@@ -196,6 +235,7 @@ async function bootstrapApp() {
       return option;
     }));
     ui.voice.value = state.settings.voice; ui.mode.value = state.settings.mode; ui.model.value = state.settings.model;
+    buildStyleFields(body.styleCategories); showStyle(body.styleCategories, state.settings.style);
     showActiveSettings();
     loadVoiceProfile();
   } catch (error) { showToast(error.message); }
@@ -214,7 +254,7 @@ ui.loginForm.addEventListener("submit", async (event) => {
 ui.settingsForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
-    const settings = { voice: ui.voice.value, mode: ui.mode.value, model: ui.model.value };
+    const settings = { voice: ui.voice.value, mode: ui.mode.value, model: ui.model.value, style: readStyle() };
     await api("/api/settings", { method: "PUT", body: JSON.stringify(settings) });
     state.settings = settings; showActiveSettings();
     bootstrap.Offcanvas.getInstance($("#settingsPanel"))?.hide(); showToast("Preferences saved");
@@ -334,7 +374,7 @@ async function startMeeting() {
     const { body, response } = await api("/api/realtime", { method: "POST", body: JSON.stringify({ sdp: offer.sdp, ...state.settings }) });
     state.meetingId = Number(response.headers.get("x-meeting-id"));
     await state.pc.setRemoteDescription({ type: "answer", sdp: body });
-    state.started = true; ui.start.classList.add("d-none"); ui.end.classList.remove("d-none"); ui.voice.disabled = true; ui.mode.disabled = true; ui.model.disabled = true;
+    state.started = true; ui.start.classList.add("d-none"); ui.end.classList.remove("d-none"); lockSettings(true);
     updateVoiceProfileUi();
     $("#headline").textContent = "I’m listening."; $("#subhead").textContent = "Speak naturally. Pause when you’re done, or interrupt whenever you want.";
   } catch (error) { await closeMedia(); setStatus("Couldn’t connect"); showToast(error.message); }
@@ -354,7 +394,7 @@ async function closeMedia() {
 async function endMeeting() {
   const id = state.meetingId; state.started = false; state.meetingId = null; await closeMedia();
   if (id) api(`/api/meetings/${id}/end`, { method: "POST", body: "{}" }).catch(console.error);
-  ui.start.classList.remove("d-none"); ui.end.classList.add("d-none"); ui.voice.disabled = false; ui.mode.disabled = false; ui.model.disabled = false;
+  ui.start.classList.remove("d-none"); ui.end.classList.add("d-none"); lockSettings(false);
   updateVoiceProfileUi();
   setStatus("Meeting ended"); $("#headline").textContent = "Whenever you’re ready."; $("#subhead").textContent = "Start another meeting or revisit a past conversation.";
 }

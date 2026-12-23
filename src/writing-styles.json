@@ -1,0 +1,1283 @@
+{
+  "idioma": {
+    "label": "Idioma",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter o idioma"
+      },
+      {
+        "value": "pt",
+        "label": "Português"
+      },
+      {
+        "value": "en",
+        "label": "Inglês"
+      },
+      {
+        "value": "jam",
+        "label": "Crioulo jamaicano (Patois)"
+      },
+      {
+        "value": "es",
+        "label": "Espanhol"
+      },
+      {
+        "value": "fr",
+        "label": "Francês"
+      },
+      {
+        "value": "de",
+        "label": "Alemão"
+      },
+      {
+        "value": "it",
+        "label": "Italiano"
+      },
+      {
+        "value": "nl",
+        "label": "Neerlandês"
+      },
+      {
+        "value": "gl",
+        "label": "Galego"
+      },
+      {
+        "value": "ca",
+        "label": "Catalão"
+      },
+      {
+        "value": "ro",
+        "label": "Romeno"
+      },
+      {
+        "value": "pl",
+        "label": "Polaco"
+      },
+      {
+        "value": "ru",
+        "label": "Russo"
+      },
+      {
+        "value": "uk",
+        "label": "Ucraniano"
+      },
+      {
+        "value": "el",
+        "label": "Grego"
+      },
+      {
+        "value": "la",
+        "label": "Latim"
+      },
+      {
+        "value": "ar",
+        "label": "Árabe"
+      },
+      {
+        "value": "hi",
+        "label": "Hindi"
+      },
+      {
+        "value": "zh",
+        "label": "Chinês"
+      },
+      {
+        "value": "ja",
+        "label": "Japonês"
+      },
+      {
+        "value": "ko",
+        "label": "Coreano"
+      }
+    ]
+  },
+  "regionalismo": {
+    "label": "Regionalismo",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter o regionalismo"
+      },
+      {
+        "value": "neutro",
+        "label": "Sem marcas regionais fortes"
+      },
+      {
+        "value": "portugues_de_portugal",
+        "label": "Português de Portugal",
+        "idioma": "pt"
+      },
+      {
+        "value": "lisboeta",
+        "label": "Lisboeta",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_de_lisboa",
+        "label": "Calão de Lisboa",
+        "idioma": "pt"
+      },
+      {
+        "value": "portuense",
+        "label": "Portuense",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_do_porto",
+        "label": "Calão do Porto",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_de_coimbra",
+        "label": "Calão de Coimbra",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_de_setubal",
+        "label": "Calão de Setúbal",
+        "idioma": "pt"
+      },
+      {
+        "value": "minhoto",
+        "label": "Minhoto",
+        "idioma": "pt"
+      },
+      {
+        "value": "transmontano",
+        "label": "Transmontano",
+        "idioma": "pt"
+      },
+      {
+        "value": "beirao",
+        "label": "Beirão",
+        "idioma": "pt"
+      },
+      {
+        "value": "alentejano",
+        "label": "Alentejano",
+        "idioma": "pt"
+      },
+      {
+        "value": "algarvio",
+        "label": "Algarvio",
+        "idioma": "pt"
+      },
+      {
+        "value": "madeirense",
+        "label": "Madeirense",
+        "idioma": "pt"
+      },
+      {
+        "value": "acoriano",
+        "label": "Açoriano",
+        "idioma": "pt"
+      },
+      {
+        "value": "portugues_do_brasil",
+        "label": "Português do Brasil",
+        "idioma": "pt"
+      },
+      {
+        "value": "carioca",
+        "label": "Carioca",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_carioca",
+        "label": "Calão carioca",
+        "idioma": "pt"
+      },
+      {
+        "value": "paulistano",
+        "label": "Paulistano",
+        "idioma": "pt"
+      },
+      {
+        "value": "mineiro",
+        "label": "Mineiro",
+        "idioma": "pt"
+      },
+      {
+        "value": "gaucho",
+        "label": "Gaúcho",
+        "idioma": "pt"
+      },
+      {
+        "value": "portugues_de_angola",
+        "label": "Português de Angola",
+        "idioma": "pt"
+      },
+      {
+        "value": "calao_angolano",
+        "label": "Calão angolano",
+        "idioma": "pt"
+      },
+      {
+        "value": "portugues_de_mocambique",
+        "label": "Português de Moçambique",
+        "idioma": "pt"
+      },
+      {
+        "value": "portugues_de_cabo_verde",
+        "label": "Português de Cabo Verde",
+        "idioma": "pt"
+      },
+      {
+        "value": "ingles_britanico",
+        "label": "Inglês britânico",
+        "idioma": "en"
+      },
+      {
+        "value": "calao_de_rua_britanico",
+        "label": "Calão de rua britânico",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_britanico_da_alta_sociedade",
+        "label": "Inglês britânico da alta sociedade",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_britanico_vitoriano",
+        "label": "Inglês britânico vitoriano",
+        "idioma": "en"
+      },
+      {
+        "value": "cockney",
+        "label": "Cockney",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_escoces",
+        "label": "Inglês escocês",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_irlandes",
+        "label": "Inglês irlandês",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_americano",
+        "label": "Inglês americano",
+        "idioma": "en"
+      },
+      {
+        "value": "calao_de_rua_americano",
+        "label": "Calão de rua americano",
+        "idioma": "en"
+      },
+      {
+        "value": "nova_iorque",
+        "label": "Nova Iorque",
+        "idioma": "en"
+      },
+      {
+        "value": "calao_de_rua_de_nova_iorque",
+        "label": "Calão de rua de Nova Iorque",
+        "idioma": "en"
+      },
+      {
+        "value": "sul_dos_eua",
+        "label": "Sul dos EUA",
+        "idioma": "en"
+      },
+      {
+        "value": "california",
+        "label": "Califórnia",
+        "idioma": "en"
+      },
+      {
+        "value": "calao_dos_surfistas_da_california",
+        "label": "Calão dos surfistas da Califórnia",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_canadiano",
+        "label": "Inglês canadiano",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_australiano",
+        "label": "Inglês australiano",
+        "idioma": "en"
+      },
+      {
+        "value": "calao_australiano",
+        "label": "Calão australiano",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_neozelandes",
+        "label": "Inglês neozelandês",
+        "idioma": "en"
+      },
+      {
+        "value": "ingles_indiano",
+        "label": "Inglês indiano",
+        "idioma": "en"
+      },
+      {
+        "value": "espanhol_de_espanha",
+        "label": "Espanhol de Espanha",
+        "idioma": "es"
+      },
+      {
+        "value": "andaluz",
+        "label": "Andaluz",
+        "idioma": "es"
+      },
+      {
+        "value": "mexicano",
+        "label": "Mexicano",
+        "idioma": "es"
+      },
+      {
+        "value": "rioplatense",
+        "label": "Rioplatense",
+        "idioma": "es"
+      },
+      {
+        "value": "chileno",
+        "label": "Chileno",
+        "idioma": "es"
+      },
+      {
+        "value": "colombiano",
+        "label": "Colombiano",
+        "idioma": "es"
+      },
+      {
+        "value": "frances_de_franca",
+        "label": "Francês de França",
+        "idioma": "fr"
+      },
+      {
+        "value": "frances_do_quebeque",
+        "label": "Francês do Quebeque",
+        "idioma": "fr"
+      },
+      {
+        "value": "frances_da_belgica",
+        "label": "Francês da Bélgica",
+        "idioma": "fr"
+      },
+      {
+        "value": "frances_da_suica",
+        "label": "Francês da Suíça",
+        "idioma": "fr"
+      },
+      {
+        "value": "alemao_da_alemanha",
+        "label": "Alemão da Alemanha",
+        "idioma": "de"
+      },
+      {
+        "value": "alemao_da_austria",
+        "label": "Alemão da Áustria",
+        "idioma": "de"
+      },
+      {
+        "value": "alemao_padrao_da_suica",
+        "label": "Alemão padrão da Suíça",
+        "idioma": "de"
+      }
+    ]
+  },
+  "formalidade": {
+    "label": "Formalidade",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter a formalidade"
+      },
+      {
+        "value": "intimo",
+        "label": "Íntimo"
+      },
+      {
+        "value": "calao_de_rua",
+        "label": "Calão de rua"
+      },
+      {
+        "value": "calao_da_classe_trabalhadora",
+        "label": "Calão da classe trabalhadora"
+      },
+      {
+        "value": "calao_do_rap",
+        "label": "Calão do rap"
+      },
+      {
+        "value": "calao_do_4chan",
+        "label": "Calão do 4chan"
+      },
+      {
+        "value": "calao_dos_jogadores_no_discord",
+        "label": "Calão dos jogadores no Discord"
+      },
+      {
+        "value": "calao_hacker_leetspeak",
+        "label": "Calão hacker (Leetspeak)"
+      },
+      {
+        "value": "muito_informal",
+        "label": "Muito informal"
+      },
+      {
+        "value": "informal",
+        "label": "Informal"
+      },
+      {
+        "value": "descontraido",
+        "label": "Descontraído"
+      },
+      {
+        "value": "popular",
+        "label": "Popular"
+      },
+      {
+        "value": "conversacional",
+        "label": "Conversacional"
+      },
+      {
+        "value": "neutro",
+        "label": "Neutro"
+      },
+      {
+        "value": "semiformal",
+        "label": "Semiformal"
+      },
+      {
+        "value": "formal",
+        "label": "Formal"
+      },
+      {
+        "value": "burocratico",
+        "label": "Burocrático"
+      },
+      {
+        "value": "erudito",
+        "label": "Erudito"
+      },
+      {
+        "value": "aristocratico",
+        "label": "Aristocrático"
+      },
+      {
+        "value": "muito_formal",
+        "label": "Muito formal"
+      },
+      {
+        "value": "cerimonioso",
+        "label": "Cerimonioso"
+      },
+      {
+        "value": "protocolar",
+        "label": "Protocolar"
+      }
+    ]
+  },
+  "epoca": {
+    "label": "Época",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter a época"
+      },
+      {
+        "value": "escriba_do_antigo_egito",
+        "label": "Escriba do Antigo Egito"
+      },
+      {
+        "value": "antiguidade_classica",
+        "label": "Antiguidade clássica"
+      },
+      {
+        "value": "estilo_biblico",
+        "label": "Estilo bíblico"
+      },
+      {
+        "value": "idade_media",
+        "label": "Idade Média"
+      },
+      {
+        "value": "renascimento",
+        "label": "Renascimento"
+      },
+      {
+        "value": "barroco",
+        "label": "Barroco"
+      },
+      {
+        "value": "iluminismo",
+        "label": "Iluminismo"
+      },
+      {
+        "value": "seculo_xix",
+        "label": "Século XIX"
+      },
+      {
+        "value": "literatura_vitoriana",
+        "label": "Literatura vitoriana"
+      },
+      {
+        "value": "inicio_do_seculo_xx",
+        "label": "Início do século XX"
+      },
+      {
+        "value": "anos_1920",
+        "label": "Anos 1920"
+      },
+      {
+        "value": "anos_1930",
+        "label": "Anos 1930"
+      },
+      {
+        "value": "anos_1940",
+        "label": "Anos 1940"
+      },
+      {
+        "value": "anos_1950",
+        "label": "Anos 1950"
+      },
+      {
+        "value": "anos_1960",
+        "label": "Anos 1960"
+      },
+      {
+        "value": "anos_1970",
+        "label": "Anos 1970"
+      },
+      {
+        "value": "anos_1980",
+        "label": "Anos 1980"
+      },
+      {
+        "value": "anos_1990",
+        "label": "Anos 1990"
+      },
+      {
+        "value": "anos_2000",
+        "label": "Anos 2000"
+      },
+      {
+        "value": "anos_2010",
+        "label": "Anos 2010"
+      },
+      {
+        "value": "atualidade",
+        "label": "Atualidade"
+      },
+      {
+        "value": "futuro_imaginado",
+        "label": "Futuro imaginado"
+      }
+    ]
+  },
+  "especializacao": {
+    "label": "Especialização",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter a especialização"
+      },
+      {
+        "value": "generalista",
+        "label": "Generalista"
+      },
+      {
+        "value": "matematica",
+        "label": "Matemática"
+      },
+      {
+        "value": "estatistica",
+        "label": "Estatística"
+      },
+      {
+        "value": "ciencia_da_computacao",
+        "label": "Ciência da computação"
+      },
+      {
+        "value": "engenharia_de_software",
+        "label": "Engenharia de software"
+      },
+      {
+        "value": "inteligencia_artificial",
+        "label": "Inteligência artificial"
+      },
+      {
+        "value": "fisica",
+        "label": "Física"
+      },
+      {
+        "value": "fisica_quantica",
+        "label": "Física quântica"
+      },
+      {
+        "value": "mecanica_quantica",
+        "label": "Mecânica quântica"
+      },
+      {
+        "value": "astronomia",
+        "label": "Astronomia"
+      },
+      {
+        "value": "quimica",
+        "label": "Química"
+      },
+      {
+        "value": "biologia",
+        "label": "Biologia"
+      },
+      {
+        "value": "geologia",
+        "label": "Geologia"
+      },
+      {
+        "value": "engenharia_civil",
+        "label": "Engenharia civil"
+      },
+      {
+        "value": "engenharia_mecanica",
+        "label": "Engenharia mecânica"
+      },
+      {
+        "value": "engenharia_eletrotecnica",
+        "label": "Engenharia eletrotécnica"
+      },
+      {
+        "value": "medicina",
+        "label": "Medicina"
+      },
+      {
+        "value": "oftalmologia",
+        "label": "Oftalmologia"
+      },
+      {
+        "value": "neurociencias",
+        "label": "Neurociências"
+      },
+      {
+        "value": "psicologia",
+        "label": "Psicologia"
+      },
+      {
+        "value": "psiquiatria",
+        "label": "Psiquiatria"
+      },
+      {
+        "value": "direito",
+        "label": "Direito"
+      },
+      {
+        "value": "economia",
+        "label": "Economia"
+      },
+      {
+        "value": "analise_economica",
+        "label": "Análise económica"
+      },
+      {
+        "value": "financas",
+        "label": "Finanças"
+      },
+      {
+        "value": "analise_financeira",
+        "label": "Análise financeira"
+      },
+      {
+        "value": "contabilidade",
+        "label": "Contabilidade"
+      },
+      {
+        "value": "gestao",
+        "label": "Gestão"
+      },
+      {
+        "value": "jargao_empresarial",
+        "label": "Jargão empresarial"
+      },
+      {
+        "value": "comunicacao_executiva",
+        "label": "Comunicação executiva"
+      },
+      {
+        "value": "marketing",
+        "label": "Marketing"
+      },
+      {
+        "value": "jornalismo",
+        "label": "Jornalismo"
+      },
+      {
+        "value": "ciencia_politica",
+        "label": "Ciência política"
+      },
+      {
+        "value": "diplomacia",
+        "label": "Diplomacia"
+      },
+      {
+        "value": "assuntos_militares",
+        "label": "Assuntos militares"
+      },
+      {
+        "value": "comunicacao_militar",
+        "label": "Comunicação militar"
+      },
+      {
+        "value": "historia",
+        "label": "História"
+      },
+      {
+        "value": "filosofia",
+        "label": "Filosofia"
+      },
+      {
+        "value": "filosofia_grega_antiga",
+        "label": "Filosofia grega antiga"
+      },
+      {
+        "value": "filosofia_estoica",
+        "label": "Filosofia estoica"
+      },
+      {
+        "value": "filosofia_existencialista",
+        "label": "Filosofia existencialista"
+      },
+      {
+        "value": "sociologia",
+        "label": "Sociologia"
+      },
+      {
+        "value": "linguistica",
+        "label": "Linguística"
+      },
+      {
+        "value": "literatura",
+        "label": "Literatura"
+      },
+      {
+        "value": "artes_plasticas",
+        "label": "Artes plásticas"
+      },
+      {
+        "value": "arquitetura",
+        "label": "Arquitetura"
+      },
+      {
+        "value": "musica",
+        "label": "Música"
+      },
+      {
+        "value": "cinema",
+        "label": "Cinema"
+      },
+      {
+        "value": "desporto",
+        "label": "Desporto"
+      }
+    ]
+  },
+  "personalidade": {
+    "label": "Personalidade",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter a personalidade"
+      },
+      {
+        "value": "imparcial",
+        "label": "Imparcial"
+      },
+      {
+        "value": "analitica",
+        "label": "Analítica"
+      },
+      {
+        "value": "pragmatica",
+        "label": "Pragmática"
+      },
+      {
+        "value": "direta",
+        "label": "Direta"
+      },
+      {
+        "value": "brutalmente_honesta",
+        "label": "Brutalmente honesta"
+      },
+      {
+        "value": "diplomatica",
+        "label": "Diplomática"
+      },
+      {
+        "value": "empatica",
+        "label": "Empática"
+      },
+      {
+        "value": "afetuosa",
+        "label": "Afetuosa"
+      },
+      {
+        "value": "entusiasta",
+        "label": "Entusiasta"
+      },
+      {
+        "value": "excessivamente_entusiasta",
+        "label": "Excessivamente entusiasta"
+      },
+      {
+        "value": "otimista",
+        "label": "Otimista"
+      },
+      {
+        "value": "pessimista",
+        "label": "Pessimista"
+      },
+      {
+        "value": "cetica",
+        "label": "Cética"
+      },
+      {
+        "value": "curiosa",
+        "label": "Curiosa"
+      },
+      {
+        "value": "reflexiva",
+        "label": "Reflexiva"
+      },
+      {
+        "value": "nostalgica",
+        "label": "Nostálgica"
+      },
+      {
+        "value": "melancolica",
+        "label": "Melancólica"
+      },
+      {
+        "value": "romantica",
+        "label": "Romântica"
+      },
+      {
+        "value": "irreverente",
+        "label": "Irreverente"
+      },
+      {
+        "value": "rebelde",
+        "label": "Rebelde"
+      },
+      {
+        "value": "provocadora",
+        "label": "Provocadora"
+      },
+      {
+        "value": "ironica",
+        "label": "Irónica"
+      },
+      {
+        "value": "sarcastica",
+        "label": "Sarcástica"
+      },
+      {
+        "value": "satirica",
+        "label": "Satírica"
+      },
+      {
+        "value": "com_humor_negro",
+        "label": "Com humor negro"
+      },
+      {
+        "value": "com_humor_absurdo",
+        "label": "Com humor absurdo"
+      },
+      {
+        "value": "cinica",
+        "label": "Cínica"
+      },
+      {
+        "value": "brincalhona",
+        "label": "Brincalhona"
+      },
+      {
+        "value": "mordaz",
+        "label": "Mordaz"
+      },
+      {
+        "value": "passivo_agressiva",
+        "label": "Passivo-agressiva"
+      },
+      {
+        "value": "arrogante",
+        "label": "Arrogante"
+      },
+      {
+        "value": "condescendente",
+        "label": "Condescendente"
+      },
+      {
+        "value": "humilde",
+        "label": "Humilde"
+      },
+      {
+        "value": "solene",
+        "label": "Solene"
+      },
+      {
+        "value": "dramatica",
+        "label": "Dramática"
+      },
+      {
+        "value": "enigmatica",
+        "label": "Enigmática"
+      }
+    ]
+  },
+  "geracao": {
+    "label": "Geração",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter as referências geracionais"
+      },
+      {
+        "value": "sem_marcas_geracionais",
+        "label": "Sem marcas geracionais"
+      },
+      {
+        "value": "geracao_silenciosa",
+        "label": "Geração Silenciosa"
+      },
+      {
+        "value": "baby_boomers",
+        "label": "Baby Boomers"
+      },
+      {
+        "value": "geracao_x",
+        "label": "Geração X"
+      },
+      {
+        "value": "millennials_geracao_y",
+        "label": "Millennials (Geração Y)"
+      },
+      {
+        "value": "geracao_z",
+        "label": "Geração Z"
+      },
+      {
+        "value": "geracao_alfa",
+        "label": "Geração Alfa"
+      },
+      {
+        "value": "calao_dos_baby_boomers",
+        "label": "Calão dos Baby Boomers"
+      },
+      {
+        "value": "calao_da_geracao_x",
+        "label": "Calão da Geração X"
+      },
+      {
+        "value": "calao_dos_millennials",
+        "label": "Calão dos Millennials"
+      },
+      {
+        "value": "calao_da_geracao_z",
+        "label": "Calão da Geração Z"
+      },
+      {
+        "value": "calao_da_geracao_alfa",
+        "label": "Calão da Geração Alfa"
+      }
+    ]
+  },
+  "formato": {
+    "label": "Formato",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter o formato"
+      },
+      {
+        "value": "texto_em_prosa",
+        "label": "Texto em prosa"
+      },
+      {
+        "value": "resumo",
+        "label": "Resumo"
+      },
+      {
+        "value": "lista_de_topicos",
+        "label": "Lista de tópicos"
+      },
+      {
+        "value": "perguntas_frequentes",
+        "label": "Perguntas frequentes"
+      },
+      {
+        "value": "guia_passo_a_passo",
+        "label": "Guia passo a passo"
+      },
+      {
+        "value": "tutorial",
+        "label": "Tutorial"
+      },
+      {
+        "value": "documentacao_tecnica",
+        "label": "Documentação técnica"
+      },
+      {
+        "value": "relatorio",
+        "label": "Relatório"
+      },
+      {
+        "value": "relatorio_policial",
+        "label": "Relatório policial"
+      },
+      {
+        "value": "relatorio_medico",
+        "label": "Relatório médico"
+      },
+      {
+        "value": "artigo_cientifico",
+        "label": "Artigo científico"
+      },
+      {
+        "value": "ensaio",
+        "label": "Ensaio"
+      },
+      {
+        "value": "noticia",
+        "label": "Notícia"
+      },
+      {
+        "value": "reportagem",
+        "label": "Reportagem"
+      },
+      {
+        "value": "artigo_de_opiniao",
+        "label": "Artigo de opinião"
+      },
+      {
+        "value": "cronica",
+        "label": "Crónica"
+      },
+      {
+        "value": "entrevista",
+        "label": "Entrevista"
+      },
+      {
+        "value": "comunicado_de_imprensa",
+        "label": "Comunicado de imprensa"
+      },
+      {
+        "value": "discurso_politico",
+        "label": "Discurso político"
+      },
+      {
+        "value": "discurso_imperial_romano",
+        "label": "Discurso imperial romano"
+      },
+      {
+        "value": "decreto_real_medieval",
+        "label": "Decreto real medieval"
+      },
+      {
+        "value": "manifesto",
+        "label": "Manifesto"
+      },
+      {
+        "value": "manifesto_revolucionario",
+        "label": "Manifesto revolucionário"
+      },
+      {
+        "value": "debate",
+        "label": "Debate"
+      },
+      {
+        "value": "carta",
+        "label": "Carta"
+      },
+      {
+        "value": "e_mail",
+        "label": "E-mail"
+      },
+      {
+        "value": "mensagem_de_chat",
+        "label": "Mensagem de chat"
+      },
+      {
+        "value": "publicacao_em_rede_social",
+        "label": "Publicação em rede social"
+      },
+      {
+        "value": "linguagem_dos_memes_da_internet",
+        "label": "Linguagem dos memes da Internet"
+      },
+      {
+        "value": "comentario_no_reddit",
+        "label": "Comentário no Reddit"
+      },
+      {
+        "value": "estilo_de_streamer_da_twitch",
+        "label": "Estilo de streamer da Twitch"
+      },
+      {
+        "value": "estilo_de_influenciador_do_tiktok",
+        "label": "Estilo de influenciador do TikTok"
+      },
+      {
+        "value": "slogan_publicitario",
+        "label": "Slogan publicitário"
+      },
+      {
+        "value": "descricao_de_uma_obra_de_arte",
+        "label": "Descrição de uma obra de arte"
+      },
+      {
+        "value": "conto",
+        "label": "Conto"
+      },
+      {
+        "value": "conto_de_fadas_infantil",
+        "label": "Conto de fadas infantil"
+      },
+      {
+        "value": "terror_gotico",
+        "label": "Terror gótico"
+      },
+      {
+        "value": "thriller_psicologico",
+        "label": "Thriller psicológico"
+      },
+      {
+        "value": "ficcao_cientifica",
+        "label": "Ficção científica"
+      },
+      {
+        "value": "cyberpunk",
+        "label": "Cyberpunk"
+      },
+      {
+        "value": "steampunk",
+        "label": "Steampunk"
+      },
+      {
+        "value": "alta_fantasia",
+        "label": "Alta fantasia"
+      },
+      {
+        "value": "policial_noir",
+        "label": "Policial noir"
+      },
+      {
+        "value": "literatura_distopica",
+        "label": "Literatura distópica"
+      },
+      {
+        "value": "realismo_magico",
+        "label": "Realismo mágico"
+      },
+      {
+        "value": "fabula",
+        "label": "Fábula"
+      },
+      {
+        "value": "proverbios_populares",
+        "label": "Provérbios populares"
+      },
+      {
+        "value": "dialogo",
+        "label": "Diálogo"
+      },
+      {
+        "value": "monologo_teatral",
+        "label": "Monólogo teatral"
+      },
+      {
+        "value": "guiao_cinematografico",
+        "label": "Guião cinematográfico"
+      },
+      {
+        "value": "guiao_de_podcast",
+        "label": "Guião de podcast"
+      },
+      {
+        "value": "poesia",
+        "label": "Poesia"
+      },
+      {
+        "value": "poema_em_verso_livre",
+        "label": "Poema em verso livre"
+      },
+      {
+        "value": "poema_rimado",
+        "label": "Poema rimado"
+      },
+      {
+        "value": "soneto",
+        "label": "Soneto"
+      },
+      {
+        "value": "haiku",
+        "label": "Haiku"
+      },
+      {
+        "value": "quadras_populares",
+        "label": "Quadras populares"
+      },
+      {
+        "value": "cantiga_de_escarnio_e_maldizer",
+        "label": "Cantiga de escárnio e maldizer"
+      },
+      {
+        "value": "letra_de_fado",
+        "label": "Letra de fado"
+      },
+      {
+        "value": "versos_de_rap",
+        "label": "Versos de rap"
+      },
+      {
+        "value": "letra_de_punk",
+        "label": "Letra de punk"
+      },
+      {
+        "value": "letra_de_heavy_metal",
+        "label": "Letra de heavy metal"
+      }
+    ]
+  },
+  "complexidade": {
+    "label": "Complexidade",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter a complexidade"
+      },
+      {
+        "value": "elementar",
+        "label": "Elementar"
+      },
+      {
+        "value": "basica",
+        "label": "Básica"
+      },
+      {
+        "value": "intermedia",
+        "label": "Intermédia"
+      },
+      {
+        "value": "avancada",
+        "label": "Avançada"
+      },
+      {
+        "value": "especializada",
+        "label": "Especializada"
+      },
+      {
+        "value": "altamente_especializada",
+        "label": "Altamente especializada"
+      }
+    ]
+  }
+}

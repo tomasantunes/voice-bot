@@ -4,8 +4,9 @@ import express from "express";
 import helmet from "helmet";
 import mysql from "mysql2/promise";
 import { defaultModel, generateReply, listModels, modelError } from "./llm.js";
-import { modes, speakerInstructions, voices } from "./modes.js";
+import { buildSpeakerInstructions, modes, voices } from "./modes.js";
 import { loadPmcData, pmcStatus } from "./pmc.js";
+import { normalizeStyle, styleCategories, styleError } from "./styles.js";
 
 const required = ["OPENAI_API_KEY", "PMC_API_KEY", "APP_USERNAME", "APP_PASSWORD", "COOKIE_SECRET", "MYSQL_DATABASE", "MYSQL_USER"];
 const missing = required.filter((key) => !process.env[key]);
@@ -96,42 +97,42 @@ app.get("/api/bootstrap", async (req, res, next) => {
   if (!authenticated(req)) return res.json({ authenticated: false });
   try {
     const [[rows]] = await Promise.all([
-      pool.execute("SELECT voice, mode, model FROM user_settings WHERE username = ?", [process.env.APP_USERNAME]),
+      pool.execute("SELECT voice, mode, model, style FROM user_settings WHERE username = ?", [process.env.APP_USERNAME]),
       loadPmcData({ force: true }).catch((error) => console.error("PMC bootstrap error", error.message))
     ]);
-    res.json({ authenticated: true, voices, modes: Object.keys(modes), models: listModels(), settings: rows[0] || { voice: "marin", mode: "default", model: defaultModel }, pmc: pmcStatus() });
+    res.json({ authenticated: true, voices, modes: Object.keys(modes), models: listModels(), styleCategories, settings: { voice: "marin", mode: "default", model: defaultModel, ...rows[0], style: normalizeStyle(rows[0]?.style) }, pmc: pmcStatus() });
   } catch (error) { next(error); }
 });
 
 app.put("/api/settings", requireAuth, async (req, res, next) => {
-  const { voice, mode, model } = req.body || {};
+  const { voice, mode, model, style } = req.body || {};
   if (!voices.includes(voice) || !Object.hasOwn(modes, mode)) return res.status(400).json({ error: "Invalid voice or mode" });
-  const invalidModel = modelError(model);
-  if (invalidModel) return res.status(400).json({ error: invalidModel });
+  const invalid = modelError(model) || styleError(style);
+  if (invalid) return res.status(400).json({ error: invalid });
   try {
     await pool.execute(
-      "INSERT INTO user_settings (username, voice, mode, model) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE voice = VALUES(voice), mode = VALUES(mode), model = VALUES(model)",
-      [process.env.APP_USERNAME, voice, mode, model]
+      "INSERT INTO user_settings (username, voice, mode, model, style) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE voice = VALUES(voice), mode = VALUES(mode), model = VALUES(model), style = VALUES(style)",
+      [process.env.APP_USERNAME, voice, mode, model, JSON.stringify(normalizeStyle(style))]
     );
     res.json({ ok: true });
   } catch (error) { next(error); }
 });
 
 app.post("/api/realtime", requireAuth, async (req, res, next) => {
-  const { sdp, voice, mode, model } = req.body || {};
+  const { sdp, voice, mode, model, style } = req.body || {};
   if (typeof sdp !== "string" || !sdp.startsWith("v=0")) return res.status(400).json({ error: "Invalid WebRTC offer" });
   if (!voices.includes(voice) || !Object.hasOwn(modes, mode)) return res.status(400).json({ error: "Invalid voice or mode" });
-  const invalidModel = modelError(model);
-  if (invalidModel) return res.status(400).json({ error: invalidModel });
+  const invalid = modelError(model) || styleError(style);
+  if (invalid) return res.status(400).json({ error: invalid });
   try {
-    const [meeting] = await pool.execute("INSERT INTO meetings (username, voice, mode, model) VALUES (?, ?, ?, ?)", [process.env.APP_USERNAME, voice, mode, model]);
+    const [meeting] = await pool.execute("INSERT INTO meetings (username, voice, mode, model, style) VALUES (?, ?, ?, ?, ?)", [process.env.APP_USERNAME, voice, mode, model, JSON.stringify(normalizeStyle(style))]);
     const form = new FormData();
     form.set("sdp", sdp);
     form.set("session", JSON.stringify({
       type: "realtime",
       model: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime",
       // This session only hears and speaks; the selected model writes every reply (see /reply below).
-      instructions: speakerInstructions,
+      instructions: buildSpeakerInstructions(style),
       output_modalities: ["audio"],
       audio: {
         input: {
@@ -188,7 +189,7 @@ app.post("/api/meetings/:id/reply", requireAuth, async (req, res, next) => {
   res.on("close", () => { if (!res.writableEnded) abort.abort(); });
   try {
     const [rows] = await pool.execute(
-      `SELECT mtg.mode, mtg.model, msg.role, msg.content
+      `SELECT mtg.mode, mtg.model, mtg.style, msg.role, msg.content
        FROM meetings mtg JOIN messages msg ON msg.meeting_id = mtg.id
        WHERE mtg.id = ? AND mtg.username = ?
        ORDER BY msg.created_at DESC, msg.id DESC
@@ -197,11 +198,12 @@ app.post("/api/meetings/:id/reply", requireAuth, async (req, res, next) => {
     );
     if (!rows.length) return res.status(404).json({ error: "Meeting not found or has no messages" });
     const { mode, model } = rows[0];
+    const style = normalizeStyle(rows[0].style);
     const invalidModel = modelError(model);
     if (invalidModel) return res.status(400).json({ error: invalidModel });
     const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(90_000)]);
     try {
-      const text = await generateReply({ model, mode, history: rows.reverse(), signal });
+      const text = await generateReply({ model, mode, style, history: rows.reverse(), signal });
       res.json({ text });
     } catch (error) {
       if (abort.signal.aborted) return;

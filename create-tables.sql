@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS user_settings (
   voice VARCHAR(32) NOT NULL DEFAULT 'marin',
   mode VARCHAR(64) NOT NULL DEFAULT 'default',
   model VARCHAR(64) NOT NULL DEFAULT 'gpt-6.3-astra',
+  style JSON NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_user_settings_username (username)
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS meetings (
   voice VARCHAR(32) NOT NULL,
   mode VARCHAR(64) NOT NULL,
   model VARCHAR(64) NULL,
+  style JSON NULL,
   started_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   ended_at TIMESTAMP(3) NULL,
   PRIMARY KEY (id),
