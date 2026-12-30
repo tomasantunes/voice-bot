@@ -35,10 +35,11 @@ These are text models, so each turn has three steps: the Realtime session transc
 
 ## Writing style
 
-Settings has nine writing-style lists (language, regional variety, formality, period, field, personality, generation, format, and complexity) and an intensity from 0 to 100. They are added to the selected model's instructions. The first option in each list leaves that aspect unchanged.
+Settings has ten writing-style lists (language, regional variety, formality, period, field, personality, gender, generation, format, and complexity) and an intensity from 0 to 100. They are added to the selected model's instructions. The first option in each list leaves that aspect unchanged.
 
-- Intensity controls how strongly the styles apply; 0 turns them off. The language choice always applies in full.
+- Intensity controls how strongly the styles apply; 0 turns them off. The language and gender choices always apply in full.
 - Regional varieties are limited to the chosen language. They also set the accent the reply is read in.
+- Gender sets whether the bot speaks of itself as a man or a woman. It changes the wording, not the sound: choose that with Voice.
 - The options come from `src/writing-styles.json`. Restart the server after editing it.
 
 ## Notes

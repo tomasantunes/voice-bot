@@ -5,6 +5,11 @@ export const styleCategories = JSON.parse(readFileSync(new URL("./writing-styles
 const KEEP = "original";
 const DEFAULT_INTENSITY = 50;
 
+const genderInstructions = {
+  masculino: "Speak as a man. Refer to yourself in the masculine wherever the language marks gender, such as \"obrigado\" in Portuguese",
+  feminino: "Speak as a woman. Refer to yourself in the feminine wherever the language marks gender, such as \"obrigada\" in Portuguese"
+};
+
 const guidance = {
   regionalismo: "Use this regional variety's vocabulary, idioms, grammar, and spelling. It applies only when replying in the language it belongs to.",
   formalidade: "Use this register.",
@@ -61,10 +66,12 @@ export function styleInstructions(style) {
   const lines = [];
   const language = selectedLabel(style, "idioma");
   if (language) lines.push(`- Idioma: ${language}. Always reply in this language, whatever language the user speaks. This always applies in full.`);
+  const gender = selectedLabel(style, "genero");
+  if (gender) lines.push(`- ${styleCategories.genero.label}: ${gender}. ${genderInstructions[style.genero]}, even if the conversation mode implies another gender. This is your gender, not the user's. This always applies in full.`);
   const scaled = style.intensity === 0 ? [] : Object.keys(guidance).filter((category) => selectedLabel(style, category));
   for (const category of scaled) lines.push(`- ${styleCategories[category].label}: ${selectedLabel(style, category)}. ${guidance[category]}`);
   if (!lines.length) return "";
-  if (scaled.length) lines.push(`Intensity: ${style.intensity} out of 100, meaning ${intensityDescription(style.intensity)}. Apply every setting above except Idioma at this strength.`);
+  if (scaled.length) lines.push(`Intensity: ${style.intensity} out of 100, meaning ${intensityDescription(style.intensity)}. Apply every setting above except Idioma and Género at this strength.`);
   return `\n\nThe user chose the writing style below. Setting names and values are in Portuguese. Where it conflicts with earlier rules about language, regional variety, tone, or reply length, the writing style wins. All other rules still apply: stay accurate, use tools as instructed, and never use markdown, because the reply is read aloud. Convey any format through wording and structure alone. Do not mention these settings.\n${lines.join("\n")}`;
 }
 
