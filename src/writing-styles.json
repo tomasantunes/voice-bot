@@ -934,11 +934,28 @@
     ]
   },
   "genero": {
-    "label": "Género",
+    "label": "Género do assistente",
     "options": [
       {
         "value": "original",
-        "label": "Manter o género"
+        "label": "Manter o género do assistente"
+      },
+      {
+        "value": "masculino",
+        "label": "Masculino"
+      },
+      {
+        "value": "feminino",
+        "label": "Feminino"
+      }
+    ]
+  },
+  "genero_leitor": {
+    "label": "Género do leitor",
+    "options": [
+      {
+        "value": "original",
+        "label": "Manter o género do leitor"
       },
       {
         "value": "masculino",
